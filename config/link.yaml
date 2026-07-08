@@ -1,0 +1,56 @@
+# 设计文档导出参数 — 木卫四轨道器-着陆器近程链路
+# 与 docs/phase1-research-requirements-physical-layer.md 一致
+
+mission:
+  target: Europa
+  max_range_km: 2600
+  min_operating_range_km: 50   # 着陆末段典型近距
+  one_way_delay_ms_max: 8.67    # 2600 km / c
+
+orbiter:
+  array_antenna: true
+  trajectory_known: true
+  landing:
+    eirp_dbw: 1.0
+    gt_db_k: -38.0
+  science:
+    eirp_dbw: 33.0
+    gt_db_k: -6.0
+
+lander:
+  antenna: omnidirectional
+  eirp_dbw: 0.5
+  gt_db_k: -38.0
+
+network_constraints:
+  min_nodes: 10
+  e2e_delay_max_s: 1.0
+  single_transceiver: true
+
+phy:
+  band_mhz: [2025, 2110]       # S-band 近程，对齐 CCSDS Proximity 常用区
+  carrier_mhz_nominal: 2200.0
+  implementation_loss_db:
+    landing: 3.0
+    science: 2.0
+
+  landing_phase:
+    modulation: BPSK
+    symbol_rate_ksps: 4
+    data_rate_kbps: 4
+    rolloff: 0.35
+    fec: "LDPC 1/2 (参考 CCSDS 近程帧)"
+    ranging_tone: true
+
+  science_phase:
+    modulation_acm: ["QPSK", "8PSK"]
+    symbol_rate_ksps_range: [100, 500]
+    data_rate_kbps_range: [200, 1500]
+    rolloff: 0.25
+    fec: "LDPC 3/4 ~ 7/8"
+
+sync:
+  preamble_symbols: 32
+  coarse: preamble_correlation
+  fine: early_late_gate
+  sim_script: phy_symbol_timing_sync.py
